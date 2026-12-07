@@ -37,9 +37,9 @@ snort -V                                                    # -> Version 2.9.7.0
 Snort's service is disabled on purpose so I control exactly when it runs and with
 which flags.
 
-![apt update](screenshots/01-apt-update.png)
-![install packages](screenshots/02-install-packages.png)
-![services + snort -V](screenshots/03-services-snort-version.png)
+![apt update](01-apt-update.png)
+![install packages](02-install-packages.png)
+![services + snort -V](03-services-snort-version.png)
 
 ---
 
@@ -54,8 +54,8 @@ sudo nmcli con up idslab
 ip a show enp0s8      # -> inet 10.10.10.20/24
 ```
 
-![interfaces before](screenshots/04-interfaces-before.png)
-![server static IP](screenshots/05-server-static-ip.png)
+![interfaces before](04-interfaces-before.png)
+![server static IP](05-server-static-ip.png)
 
 **Attacker (Windows, admin cmd):**
 
@@ -66,7 +66,7 @@ ping 10.10.10.20
 
 Reachability confirmed — 4 sent, 4 received, 0 % loss.
 
-![windows IP + ping](screenshots/06-windows-ip-ping.png)
+![windows IP + ping](06-windows-ip-ping.png)
 
 ---
 
@@ -81,13 +81,13 @@ ipvar EXTERNAL_NET any
 include /etc/snort/rules/local.rules
 ```
 
-![backup + edit](screenshots/07-backup-and-edit-conf.png)
-![HOME_NET](screenshots/08-conf-home-net.png)
-![vars](screenshots/09-conf-vars.png)
+![backup + edit](07-backup-and-edit-conf.png)
+![HOME_NET](08-conf-home-net.png)
+![vars](09-conf-vars.png)
 
 ### Detection rules
 
-Full file with per-option comments: [`rules/local.rules`](rules/local.rules).
+Full file with per-option comments: [`local.rules`](local.rules).
 
 | SID     | Name                 | Fires on                                                        |
 |---------|----------------------|----------------------------------------------------------------|
@@ -101,7 +101,7 @@ The thresholds in 1000002 and 1000004 (`detection_filter`) are the interesting p
 they're what separates a scan or flood from ordinary traffic. One SYN or one ping is
 noise; 20 SYNs or 50 pings from the same source inside 5 seconds is intent.
 
-![local.rules](screenshots/10-local-rules.png)
+![local.rules](10-local-rules.png)
 
 ### Validate the config
 
@@ -109,7 +109,7 @@ noise; 20 SYNs or 50 pings from the same source inside 5 seconds is intent.
 sudo snort -T -c /etc/snort/snort.conf -i enp0s8
 ```
 
-![snort -T](screenshots/13-snort-test-mode.png)
+![snort -T](13-snort-test-mode.png)
 
 **On the 683 warnings.** The test prints 683 warnings — they are *not* errors and
 Snort runs fine. They fall into a few groups: community rules that duplicate an
@@ -136,14 +136,14 @@ Continuous 1000-byte pings. Snort flags the oversized traffic with the built-in
 `[1:499:4] ICMP Large ICMP Packet` (Potentially Bad Traffic, priority 2), alongside
 the ICMP PING rules — captured here ten seconds apart to show it sustaining:
 
-![flood a](screenshots/11-icmp-flood-a.jpg)
-![flood b](screenshots/12-icmp-flood-b.jpg)
+![flood a](11-icmp-flood-a.jpg)
+![flood b](12-icmp-flood-b.jpg)
 
 ### Web access — browser to `http://10.10.10.20`
 Apache serves its default page and Snort raises
 `[1:1000005:1] HTTP access to web server` (TCP `10.10.10.10 -> 10.10.10.20:80`).
 
-![http alert](screenshots/14-http-alert.jpg)
+![http alert](14-http-alert.jpg)
 
 ---
 
